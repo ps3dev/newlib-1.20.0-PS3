@@ -41,6 +41,9 @@ POSSIBILITY OF SUCH DAMAGE.
  * The crt1.o prepares the entry for an SPU module. The main() function
  * is called with different parameter list: spu_id, param and env 
  * are passed by R3, R4 and R5 respectively.
+ *
+ * On the PS3, lv2 passes four SPU thread arguments in R3 to R6.
+ * Preserve R6 so it reaches main() as the fourth argument.
  */
 
 #ifdef _STD_MAIN
@@ -97,14 +100,12 @@ _start:
 	rdch	$LR, $MFC_RdTagStat
 #endif
 
-	/* Save parameter list of main function to the non-volatile
-	 * registers. spu_thread module has three parameters, while
-	 * spulet only has two.
-	 */
+	/* Save main's arguments in non-volatile registers across initialization.  */
 	ori     $80, $3, 0
 	ori     $81, $4, 0
 #ifndef _STD_MAIN
 	ori 	$82, $5, 0
+	ori 	$83, $6, 0
 #endif
 
 	/* The Link Register is initialized to NULL.
@@ -172,6 +173,7 @@ _start:
 	ori     $4,$81,0	
 #ifndef _STD_MAIN
 	ori	$5,$82,0
+	ori	$6,$83,0
 #endif
 
 	/* Call the programs main.
